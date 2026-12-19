@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#1a0b3d"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>Costco Cart ✨</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+body{min-height:100vh;color:#fff;background:radial-gradient(circle at 15% 10%,#ff3cac55,transparent 40%),radial-gradient(circle at 85% 30%,#2b86c555,transparent 40%),radial-gradient(circle at 50% 95%,#00f5a055,transparent 45%),#140a30;padding:22px 16px 60px}
+.wrap{max-width:520px;margin:auto}
+h1{font-size:2rem;font-weight:900;text-align:center;background:linear-gradient(90deg,#ff3cac,#ffd36e,#00f5a0,#2b86c5);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:300%;animation:sh 6s linear infinite}
+@keyframes sh{to{background-position:300%}}
+.sub{text-align:center;opacity:.7;margin:4px 0 20px;font-size:.9rem}
+.card{background:#ffffff14;border:1px solid #ffffff2a;backdrop-filter:blur(14px);border-radius:22px;padding:16px;box-shadow:0 10px 40px #0006}
+.row{display:flex;gap:10px;align-items:center}
+.preview{width:56px;height:56px;flex:none;border-radius:16px;display:grid;place-items:center;font-size:2rem;background:linear-gradient(135deg,#ff3cac44,#2b86c544);transition:transform .2s}
+.preview.pop{transform:scale(1.2) rotate(-8deg)}
+input{flex:1;min-width:0;padding:15px;border-radius:14px;border:2px solid #ffffff30;background:#0004;color:#fff;font-size:1.05rem;outline:none}
+input:focus{border-color:#00f5a0;box-shadow:0 0 18px #00f5a066}
+.btn{border:none;cursor:pointer;font-weight:800;border-radius:14px;color:#140a30;transition:transform .1s}
+.btn:active{transform:scale(.92)}
+.add{padding:15px 18px;background:linear-gradient(135deg,#00f5a0,#00d9f5);font-size:1rem;box-shadow:0 0 18px #00f5a066}
+.hint{margin-top:10px;font-size:.85rem;opacity:.8;min-height:1.2em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{padding:7px 12px;border-radius:999px;background:#ffffff1c;border:1px solid #ffffff33;color:#fff;font-size:.85rem;cursor:pointer}
+.stats{display:flex;justify-content:space-between;margin:20px 4px 10px;font-weight:700}
+ul{list-style:none;display:flex;flex-direction:column;gap:10px}
+li{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px;border-radius:18px;background:#ffffff12;border:1px solid #ffffff22;animation:in .3s ease}
+@keyframes in{from{opacity:0;transform:translateY(10px) scale(.95)}}
+li .ico{font-size:1.9rem;width:44px;text-align:center}
+li .name{flex:1;font-weight:700;text-transform:capitalize;word-break:break-word}
+.qty{flex:none;display:flex;align-items:center;gap:6px;background:#0004;border-radius:12px;padding:4px}
+.qty button{width:28px;height:28px;font-size:1.1rem;background:#ffd36e}
+.qty span{min-width:24px;text-align:center;font-weight:800}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;width:100%;justify-content:flex-end}
+.acts .qty{margin-right:auto}
+.col{white-space:nowrap;padding:8px 9px;flex:none;background:linear-gradient(135deg,#00f5a0,#00d9f5);font-size:.85rem}
+li.done{opacity:.55;background:#ffffff08}
+li.done .name{text-decoration:line-through;text-decoration-thickness:3px;text-decoration-color:#ff3cac}
+li.done .ico{filter:grayscale(1)}
+li.done .col{background:#ffffff33;color:#fff}
+.clear.cc{margin-top:10px;background:linear-gradient(135deg,#00f5a033,#00d9f533)}
+.rm{white-space:nowrap;padding:8px 9px;flex:none;background:linear-gradient(135deg,#ff3cac,#ff6b6b);color:#fff;font-size:.85rem}
+.empty{text-align:center;opacity:.6;padding:30px}
+.clear{margin-top:14px;width:100%;padding:12px;background:#ffffff1c;color:#fff;border:1px solid #ffffff33}
+
+.pill{display:inline-block;margin:0 auto 14px;padding:5px 12px;border-radius:999px;font-size:.8rem;font-weight:700;background:#ffffff1c;border:1px solid #ffffff33}
+.center{text-align:center}
+.gate h2{font-size:1.2rem;margin-bottom:8px}.gate p{opacity:.8;font-size:.9rem;margin-bottom:12px}
+.small{background:none;border:none;color:#fff;opacity:.6;text-decoration:underline;font-size:.8rem;margin-top:18px;cursor:pointer;width:100%}
+.err{color:#ff9a9a;font-size:.85rem;margin-top:8px;min-height:1em}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+</head><body><div class="wrap">
+<h1>🛒 Costco Cart</h1><p class="sub">bulk buys, big vibes ✨</p>
+<div class="center"><span class="pill" id="status">⏳ Connecting…</span></div>
+
+<div class="card gate" id="gate" hidden>
+ <h2>👨‍👩‍👧 Join your family list</h2>
+ <p>Enter the shared list name (at least 8 characters). Anyone with the name and website link can access this list.</p>
+ <input id="codeInp" placeholder="e.g. Gozalov-Costco-2027" autocomplete="off" maxlength="40">
+ <button class="btn add" id="joinBtn" style="width:100%;margin-top:10px">🚀 Join list</button>
+ <div class="err" id="codeErr"></div>
+</div>
+
+<div id="main" hidden>
+<div class="card">
+ <div class="row"><div class="preview" id="pv">🛍️</div>
+ <input id="inp" placeholder="Type a product… e.g. apples" autocomplete="off" maxlength="40"></div>
+ <div class="row" style="margin-top:10px"><button class="btn add" id="addBtn" style="flex:1">➕ Add to list</button></div>
+ <div class="hint" id="hint">Start typing — I'll guess the icon 👀</div>
+ <div class="chips" id="chips"></div>
+</div>
+<div class="stats"><span id="cnt">0 items</span><span id="tot">0 units</span></div>
+<ul id="list"></ul>
+<button class="btn clear cc" id="cc" hidden></button>
+<button class="btn clear" id="clr" hidden>🧹 Clear whole list</button>
+<button class="small" id="leave">Change family code</button>
+</div>
+</div>
+<script>
+/* =====================================================================
+   STEP 1 OF SETUP: paste YOUR Firebase config here (from Firebase console
+   → Project settings → Your apps → Web app → "SDK setup and configuration"
+   → Config). Replace the whole object, keep "const firebaseConfig =".
+   ===================================================================== */
+const firebaseConfig = {
+ const firebaseConfig = {
+  apiKey: "AIzaSyDhMnXOYO17zGcl83RulRNjPevWDwIoUhQ",
+  authDomain: "costco-cart.firebaseapp.com",
+  databaseURL: "https://costco-cart-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "costco-cart",
+  storageBucket: "costco-cart.firebasestorage.app",
+  messagingSenderId: "949108800257",
+  appId: "1:949108800257:web:13ea5903b64accf8a57900"
+};
+};
+/* ===================================================================== */
+
+// Strict icon dictionary: an emoji is shown ONLY when it depicts the product itself. Otherwise blank.
+const ICONS={"apple":"🍎","green apple":"🍏","banana":"🍌","grape":"🍇","orange":"🍊","tangerine":"🍊","mandarin":"🍊","clementine":"🍊","lemon":"🍋","pear":"🍐","peach":"🍑","cherry":"🍒","strawberry":"🍓","blueberry":"🫐","watermelon":"🍉","melon":"🍈","pineapple":"🍍","mango":"🥭","kiwi":"🥝","kiwi fruit":"🥝","coconut":"🥥","avocado":"🥑","tomato":"🍅","aubergine":"🍆","eggplant":"🍆","potato":"🥔","sweet potato":"🍠","carrot":"🥕","corn":"🌽","sweetcorn":"🌽","corn on the cob":"🌽","chilli":"🌶️","chili":"🌶️","chilli pepper":"🌶️","chili pepper":"🌶️","bell pepper":"🫑","pepper":"🫑","cucumber":"🥒","lettuce":"🥬","pak choi":"🥬","bok choy":"🥬","broccoli":"🥦","garlic":"🧄","onion":"🧅","mushroom":"🍄","ginger":"🫚","pea":"🫛","bean":"🫘","peanut":"🥜","chestnut":"🌰","olive":"🫒","bread":"🍞","croissant":"🥐","baguette":"🥖","bagel":"🥯","pretzel":"🥨","pancake":"🥞","waffle":"🧇","flatbread":"🫓","pitta":"🫓","pita":"🫓","cheese":"🧀","egg":"🥚","butter":"🧈","bacon":"🥓","steak":"🥩","chicken":"🍗","chicken leg":"🍗","drumstick":"🍗","burger":"🍔","hamburger":"🍔","fries":"🍟","french fries":"🍟","pizza":"🍕","hot dog":"🌭","sandwich":"🥪","taco":"🌮","burrito":"🌯","tamale":"🫔","falafel":"🧆","salad":"🥗","popcorn":"🍿","rice":"🍚","sushi":"🍣","fish":"🐟","shrimp":"🍤","prawn":"🍤","crab":"🦀","lobster":"🦞","oyster":"🦪","dumpling":"🥟","spaghetti":"🍝","pasta":"🍝","noodle":"🍜","ramen":"🍜","curry":"🍛","bento":"🍱","fondue":"🫕","ice cream":"🍨","cake":"🍰","birthday cake":"🎂","cupcake":"🧁","pie":"🥧","custard":"🍮","chocolate":"🍫","candy":"🍬","sweets":"🍬","lollipop":"🍭","donut":"🍩","doughnut":"🍩","cookie":"🍪","honey":"🍯","salt":"🧂","milk":"🥛","coffee":"☕","tea":"🍵","green tea":"🍵","bubble tea":"🧋","juice":"🧃","soda":"🥤","cola":"🥤","soft drink":"🥤","beer":"🍺","wine":"🍷","red wine":"🍷","champagne":"🍾","whisky":"🥃","whiskey":"🥃","cocktail":"🍸","sake":"🍶","ice":"🧊","baby bottle":"🍼","toilet paper":"🧻","toilet roll":"🧻","paper towel":"🧻","kitchen roll":"🧻","soap":"🧼","lotion":"🧴","sunscreen":"🧴","sponge":"🧽","toothbrush":"🪥","razor":"🪒","battery":"🔋","light bulb":"💡","bulb":"💡","candle":"🕯️","tv":"📺","television":"📺","laptop":"💻","phone":"📱","headphone":"🎧","camera":"📷","tyre":"🛞","tire":"🛞","flower":"💐","bouquet":"💐","plant":"🪴","sock":"🧦","t-shirt":"👕","tshirt":"👕","jeans":"👖","trainer":"👟","sneaker":"👟","book":"📚","teddy bear":"🧸","teddy":"🧸","broom":"🧹","basket":"🧺","gift":"🎁"};
+// phrases that must stay blank even though their last word has an emoji
+const NO_ICON=new Set(["peanut butter","almond butter","nut butter","cocoa butter","shea butter","cream cheese","fish sauce","fish oil","fish food","fish fingers","fish finger","chicken stock","chicken nugget","chicken nuggets","rice cake","rice cakes","rice milk","rice vinegar","rice paper","coconut milk","coconut oil","coconut water","oat milk","almond milk","soy milk","milk chocolate","egg noodles","egg noodle","corn flakes","cornflakes","sea salt","pie crust","pizza dough","ice cream cone","tea towel","tea towels","dish soap","rubber ducks"]);
+const norm=t=>String(t||"").toLowerCase().replace(/[^a-z\- ]/g," ").replace(/\s+/g," ").trim();
+const forms=w=>{const f=[w];if(/ies$/.test(w))f.push(w.slice(0,-3)+"y");if(/oes$/.test(w))f.push(w.slice(0,-2));if(/(ches|shes|sses|xes)$/.test(w))f.push(w.slice(0,-2));if(/s$/.test(w)&&!/ss$/.test(w))f.push(w.slice(0,-1));return f};
+const lookup=p=>{const ws=p.split(" "),last=ws.pop(),pre=ws.length?ws.join(" ")+" ":"";for(const f of forms(last)){const k=pre+f;if(NO_ICON.has(k))return "";if(ICONS[k])return ICONS[k]}return null};
+const iconFor=t=>{const p=norm(t);if(!p)return "";if(NO_ICON.has(p))return "";const ws=p.split(" ");
+ // try the whole phrase, then shorter endings (the main noun is the last word), e.g. "apple juice" -> juice
+ for(let i=0;i<ws.length;i++){const r=lookup(ws.slice(i).join(" "));if(r!==null)return r}return ""};
+const SUG=["Apples","Bananas","Milk","Eggs","Bread","Chicken","Coffee","Toilet paper","Cheese","Rice"];
+const $=id=>document.getElementById(id);
+let store=null;try{store=window.localStorage;store.setItem("__t","1");store.removeItem("__t")}catch(e){store=null}
+const getLS=k=>{try{return store?store.getItem(k):null}catch(e){return null}};
+const setLS=(k,v)=>{try{if(store){v===null?store.removeItem(k):store.setItem(k,v)}}catch(e){}};
+const clean=c=>String(c||"").trim().replace(/[.#$\[\]\/]/g,"").slice(0,40);
+const configured=typeof firebase!=="undefined"&&firebaseConfig.apiKey&&!/PASTE/.test(firebaseConfig.apiKey);
+
+let items=[];          // [{id,name,qty,done,t}]
+let ref=null;          // firebase ref to items
+const status=(t)=>$("status").textContent=t;
+
+/* ---------- data layer: Firebase (shared) or local fallback ---------- */
+const api={
+ add(name){const ex=items.find(x=>x.name.toLowerCase()===name.toLowerCase());
+  if(ref){if(ex){ref.child(ex.id).transaction(c=>c?{...c,qty:Math.min(999,(c.qty||1)+1),done:false}:c);return ex}
+   ref.push({name,qty:1,done:false,t:Date.now()});return null}
+  if(ex){ex.qty=Math.min(999,ex.qty+1);ex.done=false}else items.push({id:"l"+Date.now()+Math.random(),name,qty:1,done:false,t:Date.now()});
+  localSave();return ex},
+ qty(it,d){if(ref){ref.child(it.id).child("qty").transaction(q=>q==null?q:Math.max(1,Math.min(999,q+d)));return}
+  it.qty=Math.max(1,Math.min(999,it.qty+d));localSave()},
+ toggle(it){if(ref){ref.child(it.id).child("done").set(!it.done);return}it.done=!it.done;localSave()},
+ remove(it){if(ref){ref.child(it.id).remove();return}items=items.filter(x=>x!==it);localSave()},
+ removeDone(){if(ref){const u={};items.filter(x=>x.done).forEach(x=>u[x.id]=null);ref.update(u);return}items=items.filter(x=>!x.done);localSave()},
+ clear(){if(ref){ref.remove();return}items=[];localSave()}
+};
+function localSave(){setLS("costcoCartLocal",JSON.stringify(items));render()}
+
+/* ---------- UI ---------- */
+function render(){
+ const L=$("list");L.innerHTML="";
+ const sorted=items.slice().sort((a,b)=>(b.t||0)-(a.t||0));
+ if(!sorted.length)L.innerHTML='<div class="empty">Your cart is empty 🫥<br>Add something above!</div>';
+ sorted.forEach(it=>{const li=document.createElement("li");li.dataset.id=it.id;if(it.done)li.classList.add("done");
+  li.innerHTML=`<div class="ico"></div><div class="name"></div>
+  <div class="acts"><div class="qty"><button class="btn minus" aria-label="decrease">−</button><span class="q"></span><button class="btn plus" aria-label="increase">+</button></div>
+  <button class="btn col">${it.done?"↩ Undo":"✔ Collected"}</button><button class="btn rm">✖ Remove</button></div>`;
+  li.querySelector(".ico").textContent=iconFor(it.name);
+  li.querySelector(".name").textContent=it.name;
+  li.querySelector(".q").textContent=it.qty;
+  li.querySelector(".minus").onclick=()=>{if(it.qty>1)api.qty(it,-1)};
+  li.querySelector(".plus").onclick=()=>{if(it.qty<999)api.qty(it,1)};
+  li.querySelector(".col").onclick=()=>api.toggle(it);
+  li.querySelector(".rm").onclick=()=>api.remove(it);
+  L.appendChild(li)});
+ const dn=items.filter(x=>x.done).length,u=items.reduce((a,b)=>a+b.qty,0);
+ $("cnt").textContent=items.length+(items.length===1?" item":" items")+(dn?" · "+dn+" collected":"");
+ $("tot").textContent=u+(u===1?" unit":" units");
+ $("clr").hidden=!items.length;$("cc").hidden=!dn;$("cc").textContent="✅ Remove collected items ("+dn+")";
+}
+function preview(){const v=$("inp").value,ic=iconFor(v),p=$("pv");
+ p.textContent=v.trim()?ic:"🛍️";p.classList.add("pop");setTimeout(()=>p.classList.remove("pop"),200);
+ $("hint").textContent=!v.trim()?"Start typing — I'll guess the icon 👀":ic?`Detected ${ic} — tap Add!`:"No exact icon for this one — it'll be added without a picture";}
+function add(name){name=String(name??$("inp").value).trim().replace(/\s+/g," ").slice(0,40);
+ if(!name){$("hint").textContent="Type a product first 😅";$("inp").focus();return}
+ const ex=api.add(name);$("inp").value="";preview();
+ if(ex)$("hint").textContent=`Already listed — bumped ${ex.name} +1 🔁`;$("inp").focus();}
+$("inp").addEventListener("input",preview);
+$("inp").addEventListener("keydown",e=>{if(e.key==="Enter")add()});
+$("addBtn").onclick=()=>add();
+$("cc").onclick=()=>api.removeDone();
+let armed=null;$("clr").onclick=()=>{const b=$("clr");if(!armed){b.textContent="⚠️ Tap again to confirm";armed=setTimeout(()=>{armed=null;b.textContent="🧹 Clear whole list"},3000);return}
+ clearTimeout(armed);armed=null;b.textContent="🧹 Clear whole list";api.clear()};
+SUG.forEach(s=>{const c=document.createElement("button");c.className="chip";c.textContent=(iconFor(s)?iconFor(s)+" ":"")+s;c.onclick=()=>add(s);$("chips").appendChild(c)});
+
+/* ---------- start-up ---------- */
+function startLocal(msg){status(msg);try{const d=JSON.parse(getLS("costcoCartLocal")||"[]");if(Array.isArray(d))items=d}catch(e){}
+ $("gate").hidden=true;$("main").hidden=false;$("leave").hidden=true;render()}
+function showGate(){$("main").hidden=true;$("gate").hidden=false;status("🔑 Family code needed");
+ const c=new URLSearchParams(location.search).get("family");if(c)$("codeInp").value=c}
+function join(code){
+ if(ref){ref.off();ref=null}
+ ref=firebase.database().ref("lists/"+code+"/items");
+ $("gate").hidden=true;$("main").hidden=false;$("leave").hidden=false;items=[];render();status("⏳ Loading list…");
+ ref.on("value",snap=>{const v=snap.val()||{};
+   items=Object.keys(v).filter(k=>v[k]&&v[k].name).map(k=>({id:k,name:String(v[k].name),qty:Math.max(1,parseInt(v[k].qty)||1),done:!!v[k].done,t:v[k].t||0}));
+   render()},
+  err=>{ref=null;$("codeErr").textContent="Couldn't open the list: "+(err&&err.message||err);showGate()});
+ firebase.database().ref(".info/connected").on("value",s=>status(s.val()?"🟢 Live · family list synced":"🔴 Offline · changes will sync when back online"));
+}
+$("joinBtn").onclick=()=>{const c=clean($("codeInp").value);
+ if(c.length<8){$("codeErr").textContent="Code must be at least 8 characters (letters, numbers, - or _).";return}
+ $("codeErr").textContent="";setLS("costcoFamily",c);join(c)};
+$("codeInp").addEventListener("keydown",e=>{if(e.key==="Enter")$("joinBtn").click()});
+$("leave").onclick=()=>{if(ref){ref.off();ref=null}setLS("costcoFamily",null);items=[];render();showGate()};
+
+if(!configured){startLocal("⚠️ Not connected to Firebase yet — this list is only on this phone")}
+else{
+ try{
+  firebase.initializeApp(firebaseConfig);
+  firebase.auth().signInAnonymously().catch(e=>{status("🔴 Sign-in failed — is Anonymous sign-in enabled?");$("codeErr").textContent=e.message});
+  firebase.auth().onAuthStateChanged(u=>{if(!u)return;
+   const c=clean(new URLSearchParams(location.search).get("family")||getLS("costcoFamily")||"");
+   if(c.length>=8){setLS("costcoFamily",c);join(c)}else showGate()});
+ }catch(e){startLocal("⚠️ Firebase error: "+e.message)}
+}
+</script></body></html>
